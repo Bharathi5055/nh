@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220">
+  <rect width="900" height="220" rx="18" fill="#0d223f" stroke="#d4af37" stroke-width="2" opacity="0.9"/>
+  <g fill="none" stroke="#1e7f8c" stroke-width="1" opacity="0.35">
+    <path d="M0,70 Q150,40 300,70 T600,70 T900,70"/>
+    <path d="M0,150 Q150,120 300,150 T600,150 T900,150"/>
+  </g>
+  <path d="M85,155 C190,60 280,175 370,115 C460,55 540,165 645,95 C720,45 770,105 820,70" fill="none" stroke="#d4af37" stroke-width="3.5" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <g fill="#f5ecd7" stroke="#d4af37" stroke-width="3">
+    <circle cx="85" cy="155" r="10"/>
+    <circle cx="265" cy="130" r="10"/>
+    <circle cx="450" cy="86" r="10"/>
+    <circle cx="645" cy="95" r="10"/>
+    <circle cx="820" cy="70" r="12" fill="#d4af37"/>
+  </g>
+  <g font-family="Georgia, serif" font-size="13" fill="#f5ecd7" text-anchor="middle">
+    <text x="85" y="185">I. Harbor</text>
+    <text x="265" y="160">II. Trade Winds</text>
+    <text x="450" y="116">III. Coral Reef</text>
+    <text x="645" y="125">IV. Open Sea</text>
+    <text x="820" y="102">V. Lighthouse</text>
+  </g>
+</svg>
