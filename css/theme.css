@@ -195,3 +195,28 @@ button {
   0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
   50% { box-shadow: 0 0 24px 4px rgba(212, 175, 55, 0.25); }
 }
+
+.btn:focus-visible,
+.level-card:focus-visible,
+.bead:focus-visible {
+  outline: 2.5px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+.screen.active .home-card {
+  animation: fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.challenge-card {
+  transition: transform 0.2s ease, border-color 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
