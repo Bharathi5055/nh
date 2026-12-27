@@ -129,14 +129,104 @@ window.AbacusWidget = (function () {
         bead.setAttribute("aria-label", row.name + " bead " + (i + 1));
 
         bead.addEventListener("click", function () {
+          if (bead.dataset.dragMoved === "1") {
+            bead.dataset.dragMoved = "0";
+            return;
+          }
           const inactiveCount = BEADS_PER_ROD - counts[row.key];
           if (i < inactiveCount) {
-            // Clicking an uncounted bead pushes it and all to its right to the RIGHT
             setRowCount(row.key, BEADS_PER_ROD - i, true);
           } else {
-            // Clicking a counted bead pushes it and all to its left back to the LEFT
             setRowCount(row.key, BEADS_PER_ROD - 1 - i, true);
           }
+        });
+
+        // Keyboard accessibility for arrow left/right bead sliding
+        bead.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            setRowCount(row.key, counts[row.key] + 1, true);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            setRowCount(row.key, counts[row.key] - 1, true);
+          }
+        });
+
+        // Smooth mouse & touch drag sliding along the horizontal brass rod
+        bead.addEventListener("pointerdown", function (startEvent) {
+          if (startEvent.button !== 0 && startEvent.pointerType === "mouse") return;
+          startEvent.preventDefault();
+
+          const trackWidth = trackEl.clientWidth || 320;
+          const beadWidth = getBeadSize();
+          const { gap, minLeft, maxRight } = getSpacing(trackWidth, beadWidth);
+          const startX = startEvent.clientX;
+          const initialLeft = parseFloat(bead.style.left) || minLeft;
+          const wasActive = i >= BEADS_PER_ROD - counts[row.key];
+          let moved = false;
+
+          bead.classList.add("dragging");
+          bead.setPointerCapture(startEvent.pointerId);
+
+          function onPointerMove(moveEvent) {
+            const dx = moveEvent.clientX - startX;
+            if (Math.abs(dx) > 5) moved = true;
+            const targetLeft = Math.max(minLeft, Math.min(maxRight, initialLeft + dx));
+            bead.style.left = targetLeft + "px";
+
+            // Push neighbor beads smoothly out of the way while dragging
+            if (dx > 0) {
+              for (let j = i + 1; j < BEADS_PER_ROD; j++) {
+                const neighbor = rowBeads[j];
+                const minNeighborLeft = targetLeft + (j - i) * (beadWidth + gap);
+                const cur = parseFloat(neighbor.style.left) || minLeft;
+                if (cur < minNeighborLeft) {
+                  neighbor.style.left = Math.min(maxRight, minNeighborLeft) + "px";
+                }
+              }
+            } else if (dx < 0) {
+              for (let j = i - 1; j >= 0; j--) {
+                const neighbor = rowBeads[j];
+                const maxNeighborLeft = targetLeft - (i - j) * (beadWidth + gap);
+                const cur = parseFloat(neighbor.style.left) || minLeft;
+                if (cur > maxNeighborLeft) {
+                  neighbor.style.left = Math.max(minLeft, maxNeighborLeft) + "px";
+                }
+              }
+            }
+          }
+
+          function onPointerUp(upEvent) {
+            bead.classList.remove("dragging");
+            if (bead.hasPointerCapture(upEvent.pointerId)) {
+              bead.releasePointerCapture(upEvent.pointerId);
+            }
+            bead.removeEventListener("pointermove", onPointerMove);
+            bead.removeEventListener("pointerup", onPointerUp);
+            bead.removeEventListener("pointercancel", onPointerUp);
+
+            if (!moved) {
+              bead.dataset.dragMoved = "0";
+              return;
+            }
+
+            bead.dataset.dragMoved = "1";
+            const dx = upEvent.clientX - startX;
+            const threshold = Math.max(18, beadWidth * 0.65);
+
+            if (dx > threshold && !wasActive) {
+              setRowCount(row.key, BEADS_PER_ROD - i, true);
+            } else if (dx < -threshold && wasActive) {
+              setRowCount(row.key, BEADS_PER_ROD - 1 - i, true);
+            } else {
+              // Snap back smoothly to current state
+              layoutRow(row.key, true);
+            }
+          }
+
+          bead.addEventListener("pointermove", onPointerMove);
+          bead.addEventListener("pointerup", onPointerUp);
+          bead.addEventListener("pointercancel", onPointerUp);
         });
 
         trackEl.appendChild(bead);
