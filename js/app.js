@@ -46,6 +46,13 @@
       } else {
         UI.setFeedback("Addition: Slide extra beads right to add onto " + challenge.startValue + ".", "info");
       }
+    } else if (challenge.guideMode === "subtraction") {
+      if (analysis.borrowRequired) {
+        Abacus.setRowHighlight("tens", "highlight-borrow");
+        UI.setFeedback("Borrowing Tip: Borrow 1 Ten into 10 Ones before subtracting the Ones column.", "info");
+      } else {
+        UI.setFeedback("Subtraction: Slide beads back left to subtract from " + challenge.startValue + ".", "info");
+      }
     }
   }
 
