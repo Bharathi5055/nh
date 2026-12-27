@@ -1,0 +1,275 @@
+/* ==========================================================================
+   COMPASS ABACUS — Main Game Controller
+   ========================================================================== */
+
+(function () {
+  const UI = window.UIController;
+  const Storage = window.StorageManager;
+  const Audio = window.AudioEngine;
+  const MathEng = window.MathEngine;
+  const Abacus = window.AbacusWidget;
+  const Gauge = window.PressureGauge;
+  const Compass = window.CompassWidget;
+  const Timer = window.TimerScore;
+
+  let saveData = Storage.load();
+  let currentLevel = null;
+  let challengeIndex = 0;
+  let usedHint = false;
+  let isTransitioning = false;
+  let isPaused = false;
+  let gameActive = false;
+
+  function getCurrentChallenge() {
+    if (!currentLevel) return null;
+    return currentLevel.challenges[challengeIndex] || null;
+  }
+
+  function applyGuideHighlights(challenge) {
+    Abacus.clearHighlights();
+    if (!challenge) return;
+
+    if (challenge.guideMode === "intro") {
+      if (challenge.targetValue < 10) {
+        Abacus.setRowHighlight("ones", "highlight-borrow");
+        UI.setFeedback("Tutorial: Slide " + challenge.targetValue + " beads right on the Ones rod (×1).", "info");
+      } else {
+        Abacus.setRowHighlight("tens", "highlight-borrow");
+        UI.setFeedback("Tutorial: Use both Tens (×10) and Ones (×1) rods to match " + challenge.targetValue + ".", "info");
+      }
+    }
+  }
+
+  function updateBreakdown(value, counts) {
+    const inlineEl = document.getElementById("abacus-total-inline");
+    const sumEl = document.getElementById("place-sum-breakdown");
+    const carryBtn = document.getElementById("btn-carry-helper");
+
+    if (inlineEl) inlineEl.textContent = String(value);
+    if (sumEl) {
+      const b = MathEng.formatBreakdown(counts);
+      sumEl.innerHTML = b.text + " = <strong>" + b.total + "</strong>";
+    }
+    if (carryBtn) {
+      carryBtn.classList.toggle("hidden", !MathEng.needsCarryOrBorrow(counts));
+    }
+  }
+
+  function handleAbacusChange(value, counts) {
+    updateBreakdown(value, counts);
+    const challenge = getCurrentChallenge();
+    if (!challenge || !gameActive || isPaused || isTransitioning) return;
+
+    if (saveData.settings.autoCheck && value === challenge.targetValue) {
+      submitAnswer();
+    }
+  }
+
+  function loadChallenge() {
+    const challenge = getCurrentChallenge();
+    if (!challenge || !currentLevel) return;
+
+    usedHint = false;
+    isTransitioning = false;
+
+    const tagEl = document.getElementById("challenge-tag");
+    const diffEl = document.getElementById("challenge-difficulty");
+    const titleEl = document.getElementById("challenge-title");
+    const storyEl = document.getElementById("challenge-story");
+    const eqEl = document.getElementById("challenge-equation");
+    const hintEl = document.getElementById("challenge-hint");
+
+    if (tagEl) tagEl.textContent = "Level " + currentLevel.id + " • Challenge " + (challengeIndex + 1) + " of " + currentLevel.challenges.length;
+    if (diffEl) {
+      diffEl.textContent = currentLevel.difficulty;
+      diffEl.className = "badge " + currentLevel.badgeClass;
+    }
+    if (titleEl) titleEl.textContent = challenge.title;
+    if (storyEl) storyEl.textContent = challenge.story;
+    if (eqEl) eqEl.textContent = challenge.equation;
+    if (hintEl) {
+      hintEl.textContent = "Hint: " + challenge.hint;
+      hintEl.classList.add("hidden");
+    }
+
+    Abacus.setValue(challenge.startValue, true);
+    updateBreakdown(Abacus.getValue(), Abacus.getCounts());
+    applyGuideHighlights(challenge);
+
+    UI.updateHUD({
+      levelText: currentLevel.id + "/5",
+      challengeText: (challengeIndex + 1) + "/" + currentLevel.challenges.length,
+      score: Timer.getState().score
+    });
+  }
+
+  function startLevel(levelId) {
+    const found = window.GAME_LEVELS.find(function (l) { return l.id === levelId; });
+    if (!found) return;
+
+    Audio.startAmbience();
+    currentLevel = found;
+    challengeIndex = 0;
+    isPaused = false;
+    gameActive = true;
+
+    Timer.resetScore();
+    Gauge.reset();
+    UI.hideAllModals();
+    UI.showScreen("game");
+    Abacus.layoutAll(true);
+    loadChallenge();
+
+    Timer.start(
+      currentLevel.timeLimit,
+      function (sec, text) {
+        UI.updateHUD({ timeText: text, remainingSec: sec });
+      },
+      function () {
+        handleGameOver("Time expired! The tide slipped away before your course was locked.");
+      }
+    );
+  }
+
+  function handleLevelVictory() {
+    gameActive = false;
+    Timer.stop();
+
+    const tState = Timer.getState();
+    const bonus = Timer.getTimeBonus();
+    const finalScore = tState.score + bonus;
+    const stars = Timer.calculateStars();
+
+    saveData = Storage.recordLevelComplete(currentLevel.id, stars, finalScore);
+    Audio.playVictory();
+    UI.launchConfetti();
+
+    document.getElementById("victory-heading").textContent =
+      currentLevel.id === 5 ? "🏆 Master Navigator!" : "🏆 Level " + currentLevel.id + " Complete!";
+    document.getElementById("victory-sub").textContent =
+      currentLevel.id === 5
+        ? "You conquered all 5 voyages and brought the flagship home!"
+        : "Chart verified! Level " + (currentLevel.id + 1) + " is now unlocked.";
+    document.getElementById("victory-stars").innerHTML = UI.renderStars(stars);
+    document.getElementById("vic-score").textContent = String(finalScore);
+    document.getElementById("vic-bonus").textContent = "+" + bonus;
+    document.getElementById("vic-mistakes").textContent = String(tState.mistakes);
+
+    const nextBtn = document.getElementById("btn-vic-next");
+    if (nextBtn) {
+      nextBtn.style.display = currentLevel.id < 5 ? "inline-flex" : "none";
+    }
+
+    UI.toggleModal("modal-victory", true);
+  }
+
+  function handleGameOver(reason) {
+    gameActive = false;
+    Timer.stop();
+    Audio.playAlarm();
+    const sub = document.getElementById("gameover-sub");
+    if (sub) sub.textContent = reason;
+    UI.toggleModal("modal-gameover", true);
+  }
+
+  function submitAnswer() {
+    const challenge = getCurrentChallenge();
+    if (!challenge || !gameActive || isPaused || isTransitioning) return;
+
+    const currentVal = Abacus.getValue();
+    const evalRes = MathEng.evaluateChallenge(currentVal, challenge.targetValue);
+
+    if (evalRes.isCorrect) {
+      isTransitioning = true;
+      const earned = Timer.addChallengePoints(usedHint);
+      Gauge.add(-12);
+      Audio.playCorrect();
+      UI.setFeedback("Course locked! +" + earned + " pts (" + currentVal + " is exact).", "success");
+      UI.showToast("Exact match! +" + earned + " pts", "success");
+      UI.updateHUD({ score: Timer.getState().score });
+
+      setTimeout(function () {
+        if (!gameActive) return;
+        if (challengeIndex + 1 < currentLevel.challenges.length) {
+          challengeIndex += 1;
+          loadChallenge();
+        } else {
+          handleLevelVictory();
+        }
+      }, 900);
+    } else {
+      Timer.applyMistakePenalty();
+      const newPressure = Gauge.add(28);
+      Audio.playWrong();
+      UI.updateHUD({ score: Timer.getState().score });
+
+      const dirHint = evalRes.direction === "low" ? "too low" : "too high";
+      UI.setFeedback("Off course (" + currentVal + " is " + dirHint + ")! Pressure rising.", "error");
+      UI.showToast("Mistake! −25 pts • Pressure +28%", "error");
+
+      if (newPressure >= 100) {
+        handleGameOver("The hull pressure gauge reached 100%! Try steadying your calculations.");
+      }
+    }
+  }
+
+  function pauseGame() {
+    if (!gameActive || isPaused) return;
+    isPaused = true;
+    Timer.pause();
+    UI.toggleModal("modal-pause", true);
+  }
+
+  function resumeGame() {
+    if (!gameActive || !isPaused) return;
+    isPaused = false;
+    Timer.resume();
+    UI.toggleModal("modal-pause", false);
+  }
+
+  function leaveGameTo(screenName) {
+    gameActive = false;
+    isPaused = false;
+    Timer.stop();
+    UI.hideAllModals();
+    if (screenName === "levels") {
+      UI.renderLevels(saveData, startLevel);
+    }
+    UI.showScreen(screenName);
+  }
+
+  // Expose minimal API for iterative enhancement & debugging
+  window.CompassApp = {
+    startLevel,
+    submitAnswer,
+    pauseGame,
+    resumeGame,
+    leaveGameTo,
+    getState: function () {
+      return {
+        currentLevel: currentLevel ? currentLevel.id : null,
+        challengeIndex,
+        gameActive,
+        isPaused,
+        saveData
+      };
+    },
+    _hooks: {
+      applyGuideHighlights,
+      updateBreakdown,
+      handleAbacusChange,
+      loadChallenge,
+      syncSettingsUI: null
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    Audio.applySettings(saveData.settings);
+    UI.updateSoundButtons(saveData.settings.muted);
+    Compass.mountHome(document.getElementById("home-compass"));
+    Compass.mountNav(document.getElementById("nav-compass-wrap"));
+    Gauge.init();
+    Abacus.init(document.getElementById("abacus-container"), handleAbacusChange);
+    UI.renderLevels(saveData, startLevel);
+  });
+})();
