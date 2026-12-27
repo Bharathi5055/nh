@@ -308,6 +308,100 @@
     }
   };
 
+  function bindClick(id, handler) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", function () {
+      Audio.startAmbience();
+      Audio.playClick();
+      handler();
+    });
+  }
+
+  function bindNavigationEvents() {
+    // Home Screen
+    bindClick("btn-play", function () {
+      UI.renderLevels(saveData, startLevel);
+      UI.showScreen("levels");
+    });
+    bindClick("btn-instructions", function () { UI.showScreen("instructions"); });
+
+    // Instructions Screen
+    bindClick("btn-inst-home", function () { UI.showScreen("home"); });
+    bindClick("btn-inst-play", function () {
+      UI.renderLevels(saveData, startLevel);
+      UI.showScreen("levels");
+    });
+    bindClick("btn-inst-start", function () {
+      UI.renderLevels(saveData, startLevel);
+      UI.showScreen("levels");
+    });
+
+    // Level Selection Screen
+    bindClick("btn-levels-inst", function () { UI.showScreen("instructions"); });
+    bindClick("btn-levels-home", function () { UI.showScreen("home"); });
+
+    // Gameplay Topbar & Controls
+    bindClick("btn-game-back", function () { leaveGameTo("levels"); });
+    bindClick("btn-game-home", function () { leaveGameTo("home"); });
+    bindClick("btn-pause", pauseGame);
+    bindClick("btn-resume", resumeGame);
+    bindClick("btn-pause-restart", function () { if (currentLevel) startLevel(currentLevel.id); });
+    bindClick("btn-pause-levels", function () { leaveGameTo("levels"); });
+    bindClick("btn-pause-home", function () { leaveGameTo("home"); });
+
+    // Gameplay Actions
+    bindClick("btn-check-answer", submitAnswer);
+    bindClick("btn-reset-abacus", function () {
+      const challenge = getCurrentChallenge();
+      if (!challenge) return;
+      Abacus.setValue(challenge.startValue, false);
+      UI.showToast("Beads reset to starting value (" + challenge.startValue + ").");
+    });
+    bindClick("btn-hint", function () {
+      const hintEl = document.getElementById("challenge-hint");
+      if (!hintEl) return;
+      usedHint = true;
+      hintEl.classList.remove("hidden");
+      UI.showToast("Hint revealed (−25 pts bonus penalty).");
+    });
+    bindClick("btn-restart-level", function () {
+      if (currentLevel) startLevel(currentLevel.id);
+    });
+    bindClick("btn-carry-helper", function () {
+      Abacus.regroup();
+      UI.showToast("Regrouped 10 beads into the next higher rod!");
+    });
+
+    // Victory Modal
+    bindClick("btn-vic-next", function () {
+      if (currentLevel && currentLevel.id < 5) startLevel(currentLevel.id + 1);
+    });
+    bindClick("btn-vic-replay", function () {
+      if (currentLevel) startLevel(currentLevel.id);
+    });
+    bindClick("btn-vic-levels", function () { leaveGameTo("levels"); });
+    bindClick("btn-vic-home", function () { leaveGameTo("home"); });
+
+    // Game Over Modal
+    bindClick("btn-go-retry", function () {
+      if (currentLevel) startLevel(currentLevel.id);
+    });
+    bindClick("btn-go-levels", function () { leaveGameTo("levels"); });
+    bindClick("btn-go-home", function () { leaveGameTo("home"); });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", function (e) {
+      if (!gameActive) return;
+      if (e.key === "Escape") {
+        if (isPaused) resumeGame();
+        else pauseGame();
+      } else if (e.key === "Enter" && !isPaused && e.target.tagName !== "BUTTON") {
+        submitAnswer();
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     Audio.applySettings(saveData.settings);
     UI.updateSoundButtons(saveData.settings.muted);
@@ -316,5 +410,6 @@
     Gauge.init();
     Abacus.init(document.getElementById("abacus-container"), handleAbacusChange);
     UI.renderLevels(saveData, startLevel);
+    bindNavigationEvents();
   });
 })();
