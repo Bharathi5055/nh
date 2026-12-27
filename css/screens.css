@@ -1,0 +1,409 @@
+/* ==========================================================================
+   COMPASS ABACUS — Screen Layouts, Level Selection & Modals
+   ========================================================================== */
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+  width: 100%;
+  padding: 1.5rem;
+  animation: fadeInUp 0.32s ease;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.screen-inner {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* Home Screen */
+.home-card {
+  max-width: 780px;
+  width: 100%;
+  padding: 2.5rem 2.2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.home-compass-wrap {
+  width: 185px;
+  height: 185px;
+  margin: 0 auto 1.2rem;
+  animation: gentleFloat 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.5));
+}
+
+.home-compass-wrap svg {
+  width: 100%;
+  height: 100%;
+}
+
+.home-kicker {
+  display: inline-block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--teal-bright);
+  margin-bottom: 0.45rem;
+  font-weight: 700;
+}
+
+.home-title {
+  font-size: clamp(2.1rem, 5.2vw, 3.6rem);
+  margin: 0 0 0.65rem;
+  line-height: 1.08;
+}
+
+.home-subtitle {
+  margin: 0 auto 1.8rem;
+  max-width: 540px;
+  color: rgba(245, 236, 215, 0.84);
+  font-size: 1.04rem;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.home-utility-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  justify-content: center;
+  align-items: center;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+/* Header bar inside secondary screens */
+.screen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+  flex-wrap: wrap;
+}
+
+.screen-header h2 {
+  font-family: var(--font-display);
+  margin: 0;
+  font-size: clamp(1.45rem, 3vw, 2.05rem);
+  color: var(--gold-bright);
+}
+
+.nav-group {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+/* Instructions */
+.instructions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.guide-tile {
+  padding: 1.25rem;
+  background: rgba(11, 31, 58, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: var(--radius-md);
+}
+
+.guide-tile h3 {
+  margin: 0 0 0.45rem;
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+}
+
+.guide-tile p {
+  margin: 0;
+  color: rgba(245, 236, 215, 0.88);
+  font-size: 0.94rem;
+}
+
+.voyage-banner {
+  width: 100%;
+  border-radius: var(--radius-md);
+  margin-bottom: 1.25rem;
+  display: block;
+}
+
+/* Level Selection Grid */
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 1rem;
+}
+
+.level-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.35rem 1.2rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid rgba(212, 175, 55, 0.36);
+  background: linear-gradient(170deg, rgba(20, 50, 88, 0.92), rgba(8, 22, 42, 0.96));
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  text-align: left;
+  min-height: 235px;
+}
+
+.level-card:hover:not(.locked) {
+  transform: translateY(-4px);
+  border-color: var(--gold-bright);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), var(--shadow-gold);
+}
+
+.level-card.locked {
+  opacity: 0.6;
+  filter: grayscale(0.45);
+  border-color: rgba(245, 236, 215, 0.2);
+}
+
+.level-card.completed {
+  border-color: rgba(47, 191, 113, 0.65);
+}
+
+.level-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+.level-num {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold-bright);
+}
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.badge-easy { background: rgba(47, 191, 113, 0.2); color: #7ef0b0; border-color: rgba(47, 191, 113, 0.4); }
+.badge-medium { background: rgba(240, 165, 0, 0.2); color: #ffd166; border-color: rgba(240, 165, 0, 0.4); }
+.badge-hard { background: rgba(45, 179, 196, 0.2); color: #7ce8f5; border-color: rgba(45, 179, 196, 0.45); }
+.badge-expert { background: rgba(224, 82, 82, 0.2); color: #ff9c9c; border-color: rgba(224, 82, 82, 0.45); }
+
+.level-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  color: var(--cream);
+}
+
+.level-desc {
+  margin: 0 0 0.9rem;
+  font-size: 0.88rem;
+  color: rgba(245, 236, 215, 0.76);
+}
+
+.level-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+  font-size: 0.86rem;
+}
+
+.stars {
+  color: var(--gold-bright);
+  letter-spacing: 0.14em;
+  font-size: 1.05rem;
+}
+
+.stars .empty {
+  color: rgba(245, 236, 215, 0.24);
+}
+
+.level-status {
+  font-size: 0.78rem;
+  color: var(--teal-bright);
+  font-weight: 600;
+}
+
+/* Modals (Settings, Pause, Victory, Game Over) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 10, 22, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 200;
+  animation: fadeInUp 0.2s ease;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 470px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.modal-box h2 {
+  font-family: var(--font-display);
+  margin: 0 0 0.45rem;
+  font-size: 1.85rem;
+  color: var(--gold-bright);
+}
+
+.modal-sub {
+  margin: 0 0 1.35rem;
+  color: rgba(245, 236, 215, 0.84);
+}
+
+.modal-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  margin: 1rem 0 1.4rem;
+}
+
+.stat-pill {
+  background: rgba(7, 20, 38, 0.75);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.4rem;
+}
+
+.stat-pill .label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(245, 236, 215, 0.65);
+}
+
+.stat-pill .value {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  justify-content: center;
+}
+
+/* Settings form rows */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+  text-align: left;
+}
+
+.setting-row:last-of-type {
+  border-bottom: none;
+  margin-bottom: 1rem;
+}
+
+.setting-row label {
+  font-weight: 600;
+  color: var(--cream);
+  font-size: 0.95rem;
+}
+
+.setting-row input[type="range"] {
+  accent-color: var(--gold);
+  width: 140px;
+}
+
+.setting-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--teal-bright);
+}
+
+/* Toast notifications */
+.toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.toast {
+  background: rgba(11, 31, 58, 0.95);
+  border: 1.5px solid var(--gold);
+  color: var(--cream);
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+  animation: fadeInUp 0.25s ease;
+}
+
+.toast.success { border-color: var(--safe); color: #b9ffd9; }
+.toast.error { border-color: var(--danger); color: #ffd1d1; }
+
+/* Confetti celebration layer */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 250;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -16px;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  animation: confettiFall 2.4s ease-in forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}
