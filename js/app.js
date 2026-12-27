@@ -53,7 +53,35 @@
       } else {
         UI.setFeedback("Subtraction: Slide beads back left to subtract from " + challenge.startValue + ".", "info");
       }
+    } else if (challenge.guideMode === "navigation") {
+      Abacus.setRowHighlight("hundreds", "highlight-borrow");
+      UI.setFeedback("Navigation Lock: Align the abacus and compass needle to the target bearing.", "info");
+    } else if (challenge.guideMode === "master") {
+      Abacus.setRowHighlight("thousands", "highlight-carry");
+      UI.setFeedback("Master Passage: Combine all four brass rods to lock the final flagship coordinates!", "info");
     }
+  }
+
+  function syncNavigationCompass(currentVal) {
+    const card = document.getElementById("nav-compass-card");
+    const challenge = getCurrentChallenge();
+    if (!card || !currentLevel || !challenge) return;
+
+    const show = Boolean(currentLevel.showCompass);
+    card.classList.toggle("hidden", !show);
+    if (!show) return;
+
+    const startDeg = MathEng.normalizeHeading(challenge.startValue);
+    const curDeg = MathEng.normalizeHeading(currentVal);
+    const targetDeg = MathEng.normalizeHeading(challenge.targetValue);
+
+    Compass.updateNav(curDeg, targetDeg, true);
+    const startEl = document.getElementById("compass-start-deg");
+    const curEl = document.getElementById("compass-current-deg");
+    const targetEl = document.getElementById("compass-target-deg");
+    if (startEl) startEl.textContent = startDeg + "° " + MathEng.getCardinalDirection(startDeg);
+    if (curEl) curEl.textContent = curDeg + "° " + MathEng.getCardinalDirection(curDeg);
+    if (targetEl) targetEl.textContent = targetDeg + "° " + MathEng.getCardinalDirection(targetDeg);
   }
 
   function updateBreakdown(value, counts) {
@@ -69,6 +97,7 @@
     if (carryBtn) {
       carryBtn.classList.toggle("hidden", !MathEng.needsCarryOrBorrow(counts));
     }
+    syncNavigationCompass(value);
   }
 
   function handleAbacusChange(value, counts) {
