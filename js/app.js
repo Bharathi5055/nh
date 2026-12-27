@@ -29,6 +29,8 @@
     Abacus.clearHighlights();
     if (!challenge) return;
 
+    const analysis = MathEng.analyzeOperation(challenge.startValue, challenge.targetValue);
+
     if (challenge.guideMode === "intro") {
       if (challenge.targetValue < 10) {
         Abacus.setRowHighlight("ones", "highlight-borrow");
@@ -36,6 +38,13 @@
       } else {
         Abacus.setRowHighlight("tens", "highlight-borrow");
         UI.setFeedback("Tutorial: Use both Tens (×10) and Ones (×1) rods to match " + challenge.targetValue + ".", "info");
+      }
+    } else if (challenge.guideMode === "addition") {
+      if (analysis.carryRequired) {
+        Abacus.setRowHighlight("ones", "highlight-carry");
+        UI.setFeedback("Addition Carry: Ones cross 10! Carry 1 bead into Tens after adding.", "info");
+      } else {
+        UI.setFeedback("Addition: Slide extra beads right to add onto " + challenge.startValue + ".", "info");
       }
     }
   }
