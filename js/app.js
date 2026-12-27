@@ -402,6 +402,90 @@
     });
   }
 
+  function toggleMute() {
+    saveData.settings = Storage.updateSettings({ muted: !saveData.settings.muted });
+    Audio.applySettings(saveData.settings);
+    UI.updateSoundButtons(saveData.settings.muted);
+    syncSettingsUI();
+    UI.showToast(saveData.settings.muted ? "Audio muted." : "Audio unmuted.");
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(function () {
+          UI.showToast("Fullscreen is unavailable in this browser view.");
+        });
+      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  }
+
+  function syncSettingsUI() {
+    const mutedEl = document.getElementById("setting-muted");
+    const volEl = document.getElementById("setting-volume");
+    const ambEl = document.getElementById("setting-ambience");
+    const autoEl = document.getElementById("setting-autocheck");
+    if (mutedEl) mutedEl.checked = Boolean(saveData.settings.muted);
+    if (volEl) volEl.value = String(Math.round((saveData.settings.volume || 0) * 100));
+    if (ambEl) ambEl.checked = saveData.settings.ambience !== false;
+    if (autoEl) autoEl.checked = Boolean(saveData.settings.autoCheck);
+  }
+
+  function bindSettingsAndControls() {
+    bindClick("btn-settings-home", function () {
+      syncSettingsUI();
+      UI.toggleModal("modal-settings", true);
+    });
+    bindClick("btn-settings-close", function () {
+      UI.toggleModal("modal-settings", false);
+    });
+    bindClick("btn-sound-home", toggleMute);
+    bindClick("btn-sound-game", toggleMute);
+    bindClick("btn-fullscreen-home", toggleFullscreen);
+    bindClick("btn-fullscreen-game", toggleFullscreen);
+
+    const mutedEl = document.getElementById("setting-muted");
+    const volEl = document.getElementById("setting-volume");
+    const ambEl = document.getElementById("setting-ambience");
+    const autoEl = document.getElementById("setting-autocheck");
+
+    if (mutedEl) {
+      mutedEl.addEventListener("change", function () {
+        saveData.settings = Storage.updateSettings({ muted: mutedEl.checked });
+        Audio.applySettings(saveData.settings);
+        UI.updateSoundButtons(saveData.settings.muted);
+      });
+    }
+    if (volEl) {
+      volEl.addEventListener("input", function () {
+        saveData.settings = Storage.updateSettings({ volume: Number(volEl.value) / 100 });
+        Audio.applySettings(saveData.settings);
+      });
+    }
+    if (ambEl) {
+      ambEl.addEventListener("change", function () {
+        saveData.settings = Storage.updateSettings({ ambience: ambEl.checked });
+        Audio.applySettings(saveData.settings);
+      });
+    }
+    if (autoEl) {
+      autoEl.addEventListener("change", function () {
+        saveData.settings = Storage.updateSettings({ autoCheck: autoEl.checked });
+      });
+    }
+
+    bindClick("btn-reset-progress", function () {
+      saveData = Storage.resetAll();
+      Audio.applySettings(saveData.settings);
+      UI.updateSoundButtons(saveData.settings.muted);
+      syncSettingsUI();
+      UI.renderLevels(saveData, startLevel);
+      UI.showToast("Saved voyage progress reset.");
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     Audio.applySettings(saveData.settings);
     UI.updateSoundButtons(saveData.settings.muted);
@@ -411,5 +495,6 @@
     Abacus.init(document.getElementById("abacus-container"), handleAbacusChange);
     UI.renderLevels(saveData, startLevel);
     bindNavigationEvents();
+    bindSettingsAndControls();
   });
 })();
