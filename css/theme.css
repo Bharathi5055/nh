@@ -1,0 +1,197 @@
+/* ==========================================================================
+   COMPASS ABACUS — Nautical Adventure Theme Tokens & Base Styles
+   ========================================================================== */
+
+:root {
+  /* Core Nautical Palette */
+  --navy-deep: #071426;
+  --navy: #0b1f3a;
+  --navy-mid: #122d52;
+  --navy-soft: #1a3b68;
+  --teal-dark: #115966;
+  --teal: #1e7f8c;
+  --teal-bright: #2db3c4;
+  --gold-dark: #8b6516;
+  --gold: #d4af37;
+  --gold-bright: #f2d56e;
+  --cream: #f5ecd7;
+  --cream-soft: #fbf6ea;
+  --parchment: #e7d7b3;
+  --mahogany: #4e2a17;
+  --mahogany-light: #744225;
+
+  /* Status Colors */
+  --safe: #2fbf71;
+  --warning: #f0a500;
+  --danger: #e05252;
+
+  /* Typography */
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+
+  /* Shadows & Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --shadow-lg: 0 20px 45px rgba(3, 10, 22, 0.55);
+  --shadow-gold: 0 0 22px rgba(212, 175, 55, 0.25);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--navy-deep);
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(30, 127, 140, 0.24), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.14), transparent 40%),
+    url("../images/nautical-chart-bg.svg");
+  background-size: cover, cover, cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--cream);
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Nautical Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 999px;
+  padding: 0.72rem 1.45rem;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--cream);
+  background: linear-gradient(180deg, var(--navy-soft), var(--navy-mid));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--gold-bright);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), 0 0 14px rgba(212, 175, 55, 0.28);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  color: var(--navy-deep);
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  border-color: #fff2bd;
+  box-shadow: 0 8px 22px rgba(212, 175, 55, 0.32);
+}
+
+.btn-teal {
+  background: linear-gradient(180deg, var(--teal-bright), var(--teal));
+  border-color: rgba(167, 240, 250, 0.5);
+  color: #062129;
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, #e86969, #b93838);
+  border-color: rgba(255, 190, 190, 0.45);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: rgba(11, 31, 58, 0.65);
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+.btn-sm {
+  padding: 0.46rem 0.95rem;
+  font-size: 0.85rem;
+}
+
+.btn-icon {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+/* Panels */
+.nautical-card {
+  background: linear-gradient(165deg, rgba(18, 45, 82, 0.92), rgba(7, 20, 38, 0.95));
+  border: 1.5px solid rgba(212, 175, 55, 0.42);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 244, 209, 0.14);
+  backdrop-filter: blur(8px);
+}
+
+.gold-title {
+  font-family: var(--font-display);
+  background: linear-gradient(180deg, #fff4cb 0%, var(--gold-bright) 48%, #c59528 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.06em;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
+  50% { box-shadow: 0 0 24px 4px rgba(212, 175, 55, 0.25); }
+}
