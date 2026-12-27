@@ -74,6 +74,25 @@ window.UIController = (function () {
     if (!grid) return;
     grid.innerHTML = "";
 
+    let totalStars = 0;
+    window.GAME_LEVELS.forEach(function (lvl) {
+      totalStars += Number(saveData.levelStars[lvl.id] || 0);
+    });
+
+    let summary = document.getElementById("voyage-star-summary");
+    if (!summary) {
+      summary = document.createElement("div");
+      summary.id = "voyage-star-summary";
+      summary.style.marginBottom = "1rem";
+      summary.style.fontSize = "0.95rem";
+      summary.style.color = "var(--gold-bright)";
+      summary.style.fontWeight = "700";
+      grid.parentNode.insertBefore(summary, grid);
+    }
+    summary.textContent =
+      "⚓ Total Stars Earned: " + totalStars + " / 15  •  Unlocked Voyages: " +
+      Math.min(5, saveData.unlockedLevel) + " / 5";
+
     window.GAME_LEVELS.forEach(function (lvl) {
       const unlocked = lvl.id <= saveData.unlockedLevel;
       const stars = Number(saveData.levelStars[lvl.id] || 0);
@@ -87,7 +106,7 @@ window.UIController = (function () {
       card.innerHTML =
         '<div>' +
         '<div class="level-top">' +
-        '<span class="level-num">Level ' + lvl.id + '</span>' +
+        '<span class="level-num">' + (unlocked ? "⚓" : "🔒") + " Level " + lvl.id + '</span>' +
         '<span class="badge ' + lvl.badgeClass + '">' + lvl.difficulty + '</span>' +
         '</div>' +
         '<h3 class="level-title">' + lvl.name + '</h3>' +
@@ -96,7 +115,7 @@ window.UIController = (function () {
         '<div>' +
         '<div class="level-meta">' +
         '<span class="stars" aria-label="' + stars + ' out of 3 stars">' + renderStars(stars) + '</span>' +
-        '<span class="level-status">' + (unlocked ? (completed ? "Cleared" : "Ready") : "Locked") + '</span>' +
+        '<span class="level-status">' + (unlocked ? (completed ? "Cleared ✓" : "Ready") : "Locked") + '</span>' +
         '</div>' +
         '<div class="level-status" style="color: rgba(245,236,215,0.68);">' +
         (unlocked ? (bestScore > 0 ? "Best: " + bestScore + " pts" : "2 Challenges") : "Complete Level " + (lvl.id - 1)) +
