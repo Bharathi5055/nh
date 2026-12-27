@@ -17,8 +17,17 @@
   let challengeIndex = 0;
   let usedHint = false;
   let isTransitioning = false;
+  let transitionTimer = null;
   let isPaused = false;
   let gameActive = false;
+
+  function clearPendingTransition() {
+    if (transitionTimer) {
+      clearTimeout(transitionTimer);
+      transitionTimer = null;
+    }
+    isTransitioning = false;
+  }
 
   function getCurrentChallenge() {
     if (!currentLevel) return null;
@@ -153,6 +162,7 @@
     if (!found) return;
 
     Audio.startAmbience();
+    clearPendingTransition();
     currentLevel = found;
     challengeIndex = 0;
     isPaused = false;
@@ -233,7 +243,8 @@
       UI.showToast("Exact match! +" + earned + " pts", "success");
       UI.updateHUD({ score: Timer.getState().score });
 
-      setTimeout(function () {
+      transitionTimer = setTimeout(function () {
+        transitionTimer = null;
         if (!gameActive) return;
         if (challengeIndex + 1 < currentLevel.challenges.length) {
           challengeIndex += 1;
@@ -273,6 +284,7 @@
   }
 
   function leaveGameTo(screenName) {
+    clearPendingTransition();
     gameActive = false;
     isPaused = false;
     Timer.stop();

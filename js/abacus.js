@@ -166,7 +166,11 @@ window.AbacusWidget = (function () {
           let moved = false;
 
           bead.classList.add("dragging");
-          bead.setPointerCapture(startEvent.pointerId);
+          try {
+            bead.setPointerCapture(startEvent.pointerId);
+          } catch (err) {
+            // Synthetic or older pointer events may not support capture
+          }
 
           function onPointerMove(moveEvent) {
             const dx = moveEvent.clientX - startX;
